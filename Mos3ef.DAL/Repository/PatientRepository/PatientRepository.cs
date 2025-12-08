@@ -53,14 +53,18 @@ namespace Mos3ef.DAL.Repository
             return await _context.SavedServices
                 .Where(ss => ss.PatientId == patientId)
                 .Include(ss => ss.Service)
+                    .ThenInclude(s => s.Hospital) 
                 .ToListAsync();
         }
 
-        public async Task<(IEnumerable<SavedService> SavedServices, int TotalCount)> GetSavedServicesPagedAsync(int patientId, int pageNumber, int pageSize)
+
+        public async Task<(IEnumerable<SavedService> SavedServices, int TotalCount)> GetSavedServicesPagedAsync(
+     int patientId, int pageNumber, int pageSize)
         {
             var query = _context.SavedServices
                 .Where(ss => ss.PatientId == patientId)
-                .Include(ss => ss.Service);
+                .Include(ss => ss.Service)
+                    .ThenInclude(s => s.Hospital);
 
             var totalCount = await query.CountAsync();
 
@@ -72,6 +76,7 @@ namespace Mos3ef.DAL.Repository
 
             return (savedServices, totalCount);
         }
+
 
         public void RemoveSavedService(SavedService savedService)
         {

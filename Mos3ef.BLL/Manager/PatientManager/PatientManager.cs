@@ -47,14 +47,48 @@ namespace Mos3ef.BLL.Manager.PatientManager
             }
 
             var savedServices = await _patientRepository.GetSavedServicesAsync(patientId);
-            return _mapper.Map<IEnumerable<ServiceReadDto>>(savedServices.Select(ss => ss.Service));
+
+           
+            var dtoList = savedServices.Select(ss => new ServiceReadDto
+            {
+                ServiceId = ss.Service.ServiceId,
+                Name = ss.Service.Name,
+                Description = ss.Service.Description,
+                Price = ss.Service.Price,
+                Availability = ss.Service.Availability,
+                Working_Hours = ss.Service.Working_Hours,
+                Category = ss.Service.Category,
+                CategoryName = ss.Service.Category.ToString(),
+                HospitalName = ss.Service.Hospital.Name,
+                HospitalImage = ss.Service.Hospital.ImageUrl,
+                HospitalLatitude = ss.Service.Hospital.Latitude,
+                HospitalLongitude = ss.Service.Hospital.Longitude
+            });
+
+            return dtoList;
         }
 
         public async Task<PagedResult<ServiceReadDto>> GetSavedServicesPagedAsync(int patientId, int pageNumber, int pageSize)
         {
-            // Removed redundant patient existence check - authenticated user is guaranteed to have patient record
+            // Fetch paged saved services including Service and its Hospital
             var (savedServices, totalCount) = await _patientRepository.GetSavedServicesPagedAsync(patientId, pageNumber, pageSize);
-            var services = _mapper.Map<IEnumerable<ServiceReadDto>>(savedServices.Select(ss => ss.Service));
+
+            // Map manually to include hospital info
+            var services = savedServices.Select(ss => new ServiceReadDto
+            {
+                ServiceId = ss.Service.ServiceId,
+                Name = ss.Service.Name,
+                Description = ss.Service.Description,
+                Price = ss.Service.Price,
+                Availability = ss.Service.Availability,
+                Working_Hours = ss.Service.Working_Hours,
+                Category = ss.Service.Category,
+                CategoryName = ss.Service.Category.ToString(),
+                HospitalName = ss.Service.Hospital?.Name,        // include hospital info
+                HospitalImage = ss.Service.Hospital?.ImageUrl,  // include hospital info
+                HospitalLatitude = ss.Service.Hospital?.Latitude,
+                HospitalLongitude = ss.Service.Hospital?.Longitude
+            });
 
             return new PagedResult<ServiceReadDto>
             {
@@ -64,6 +98,7 @@ namespace Mos3ef.BLL.Manager.PatientManager
                 PageSize = pageSize
             };
         }
+
 
         public async Task<bool> RemoveSavedServiceAsync(int patientId, int serviceId)
         {
